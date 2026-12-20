@@ -713,6 +713,15 @@ body.app-open{overflow:hidden}
 .ap-note a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold-line)}
 @media(max-width:700px){.foot-r{justify-items:start;text-align:left}.foot-links{justify-content:flex-start}}
 
+.wl{max-width:520px;margin:34px auto 0;text-align:center}
+.wl .eyebrow{color:var(--gold-hi);margin-bottom:14px}
+.wl .wl-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.wl input[type=email]{flex:1 1 240px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--gold-line);background:rgba(255,255,255,.06);color:#f4eedc;font:inherit;font-size:16px}
+.wl input[type=email]::placeholder{color:rgba(244,238,220,.55)}
+.wl .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.wl-note{margin:14px 0 0;font-size:14px;line-height:1.5;color:rgba(244,238,220,.75)}
+.wl-note a{color:var(--gold-hi)}
+.wl-msg{min-height:1.4em;margin:10px 0 0;font-size:15px;color:var(--gold-hi)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1147,6 +1156,17 @@ body.app-open{overflow:hidden}
     <h2 class="display reveal-h">You are the <em>hero</em> of your life.</h2>
     <p class="lead">Say what you want remembered, in your own words, while you can. Then rest easy: your memories are safe, and they will arrive at the perfect time, in the right hands.</p>
     <button class="btn gilt" type="button" data-join>Begin your legacy</button>
+    <form class="wl" id="wl" novalidate>
+      <p class="eyebrow">Opening soon in the UAE · join the waitlist</p>
+      <div class="wl-row">
+        <label for="wlEmail" style="position:absolute;left:-9999px">Your email</label>
+        <input id="wlEmail" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="your@email.com">
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn gilt" type="submit">Join the waitlist</button>
+      </div>
+      <p class="wl-note">One email when we open. We never sell or share your address. <a href="privacy.html#waitlist">How we use it</a>.</p>
+      <p class="wl-msg" id="wlMsg" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </section>
 </main>
@@ -2306,4 +2326,30 @@ document.addEventListener('keydown',function(e){
 renderPrices();updateNav();routeFromHash();
 })();
 
+</script>
+
+<script>
+/* Waitlist. Set WL_ENDPOINT to a form service URL (Formspree / Web3Forms) to collect silently.
+   shortcut: until then it opens an email to the studio, which works but needs one extra tap. */
+(function(){
+  var WL_ENDPOINT="", WL_TO="prasant.aakriti@gmail.com";
+  var f=document.getElementById("wl"); if(!f) return;
+  var msg=document.getElementById("wlMsg");
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var email=f.email.value.trim();
+    if(f.website.value) return;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg.textContent="Please enter a valid email address.";f.email.focus();return}
+    if(WL_ENDPOINT){
+      var fd=new FormData(); fd.append("email",email); fd.append("_subject","LEGACY waitlist");
+      msg.textContent="Joining...";
+      fetch(WL_ENDPOINT,{method:"POST",body:fd,headers:{Accept:"application/json"}})
+        .then(function(r){if(!r.ok)throw 0;msg.textContent="You are on the list. Thank you.";f.reset()})
+        .catch(function(){msg.textContent="Sorry, that did not work. Please try again in a moment."});
+    }else{
+      msg.textContent="Your email app should open. Press Send to join the waitlist.";
+      location.href="mailto:"+WL_TO+"?subject="+encodeURIComponent("LEGACY waitlist")+"&body="+encodeURIComponent("Please add me to the LEGACY waitlist: "+email);
+    }
+  });
+})();
 </script>
